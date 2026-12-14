@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>교토·오사카 여행 체크리스트</title>
+<title>오사카·교토 여행 체크리스트</title>
 <style>
   :root {
     --bg: #f0f4f1;
@@ -672,13 +672,21 @@ input[type=text], input[type=password], input[type=search] {
 [hidden]{display:none!important}
 .admin-link-btn:focus-visible{opacity:1;outline:2px solid var(--primary);outline-offset:2px}
 
+
+/* January in Osaka */
+:root{--bg:#eff4f8;--surface:#fff;--primary:#355e73;--primary-dark:#173b50;--primary-light:#7fa9b8;--accent:#b54747;--text:#253849;--text-muted:#536c79;--border:#cddde3;--shadow:0 9px 28px rgba(30,67,87,.09);--radius:14px;--radius-sm:9px}
+body{background-color:var(--bg);background-image:radial-gradient(circle at 16% 4%,rgba(255,255,255,.95),transparent 31%),linear-gradient(165deg,#edf5f8,#f8fafb 56%,#eef3f6);background-size:auto}
+#site-header{position:relative;overflow:hidden;background:linear-gradient(135deg,#173b50,#315e76 55%,#61899a);color:#fff;border:0;padding:44px 20px 38px;box-shadow:0 6px 24px rgba(25,62,82,.14)}
+#site-header::before,#site-header::after{content:'❄';color:#e6f4f8;opacity:.16;font-size:4rem;top:14px}#site-header h1{color:#fff;letter-spacing:-.03em;font-family:inherit}#site-header p{color:#dcecf1;letter-spacing:.03em;text-transform:none}
+.card{border-color:var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}.card::before{background:#a4c9d4}.card-title,.section-title,.progress-card .user-name{font-family:inherit}.btn-primary{background:#315f76}.btn-primary:hover{background:#244c60}.section-badge{border-color:#a7c4ce;color:#315f76}.section-badge.done{background:#315f76;color:#fff}.check-label input[type=checkbox]:checked{background:#b54747;border-color:#b54747}.notice-box{background:#f1f7f9;border-color:#d4e5e9;color:#425e6b;font-style:normal}.progress-card{border:1px solid #abcbd4}.admin-link-btn{color:#fff;opacity:.72;background:rgba(16,43,57,.3)}.admin-link-btn:hover{color:#fff;background:rgba(16,43,57,.65)}[hidden]{display:none!important}
+
 </style>
 
 <div id="site-header">
   <div class="header-inner">
-    <span class="header-emoji">🌸</span>
-    <h1>교토·오사카 여행 체크리스트</h1>
-    <p>함께 준비하는 일본 여행</p>
+    <span class="header-emoji">❄️</span>
+    <h1>오사카·교토 여행 체크리스트</h1>
+    <p>1월의 오사카와 교토, 따뜻하게 떠나요</p>
   </div>
 </div>
 
@@ -913,6 +921,7 @@ function render(){
   app.append(addCard);
 }
 
+function formatKST(value){const raw=String(value || '').trim(); const utc=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)?raw.replace(' ','T')+'Z':raw; const date=new Date(utc);return Number.isNaN(date.getTime())?raw:new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(date)+' (한국 시간)';}
 async function dashboard(){
   let d=await api('/api/admin');
   error.textContent='';
@@ -934,7 +943,7 @@ async function dashboard(){
 
   const notice=document.createElement('p');
   notice.style.cssText='font-size:0.83rem;color:var(--text-muted);margin:10px 0 16px;';
-  notice.textContent='항목을 펼치면 각 여행자의 체크 상태를 확인할 수 있습니다. 시간은 UTC 기준입니다.';
+  notice.textContent='항목을 펼치면 각 여행자의 체크 상태를 확인할 수 있습니다. 시간은 한국 시간(KST) 기준입니다.';
   card.append(notice);
 
   const root=document.createElement('div');
@@ -966,7 +975,7 @@ async function dashboard(){
 
       const detail=document.createElement('div');
       detail.className='traveler-detail';
-      detail.innerHTML=`<div class="updated">🕐 마지막 저장: ${esc(p.updated)}</div>`;
+      detail.innerHTML=`<div class="updated">🕐 마지막 저장: ${esc(formatKST(p.updated))}</div>`;
 
       const ul=document.createElement('ul');
       ul.className='admin-checklist';
