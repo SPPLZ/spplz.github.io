@@ -1,11 +1,761 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>여행 준비 체크리스트</title><style>body{font:16px system-ui;background:#f4f6f3;color:#25352c;max-width:800px;margin:auto;padding:20px}header,section{padding:22px;border-radius:15px;margin-bottom:16px;background:white}header{background:#26483d;color:white}h1{margin:0}h2{font-size:1.1rem}input,button{font:inherit;padding:10px;border:1px solid #bdcfc3;border-radius:8px}button{background:#315f50;color:white;cursor:pointer}label.item{display:flex;gap:10px;padding:9px 0;border-top:1px solid #eee}input[type=checkbox]{width:20px;height:20px;accent-color:#3c7c5d}.muted{color:#68776d;font-size:.9rem}.row{display:flex;gap:8px;flex-wrap:wrap}progress{width:100%;accent-color:#418660}details{margin:12px 0}summary{cursor:pointer;font-weight:bold}li{padding:3px}#error{color:#a42c25}</style><header><h1>교토·오사카 여행 준비</h1><p>함께 준비하는 여행 체크리스트</p></header><p id="error" role="alert"></p><div id="app"></div><script>
-const groups={'출발 전 준비':['여권 유효기간과 영문명 확인','항공권 예약 및 수하물 허용량 확인','숙소 주소·전화번호·체크인 시간 저장','국적과 체류 기간에 따른 입국 요건 확인','Visit Japan Web 사전 등록 검토','여행자보험 및 예약 내역 확인'],'돈과 교통':['해외 결제 가능한 카드와 예비 결제 수단','엔화 현금과 동전 지갑','ICOCA 등 교통카드 준비 계획','간사이공항과 숙소 사이 이동 경로 확인','오사카와 교토 사이 이동 경로 확인','교통패스와 개별 요금 비교'],'휴대전화와 전자기기':['휴대전화·충전기·충전 케이블','보조배터리와 항공사 기내 반입 규정 확인','eSIM·유심 또는 해외 로밍','지도 앱에 숙소와 목적지 저장','A형 플러그 어댑터와 기기 전압 확인','카메라·이어폰 등 필요한 기기'],'옷과 개인용품':['편한 운동화','옷·속옷·양말','일기예보에 맞는 겉옷','접이식 우산 또는 우비','세면도구·화장품·자외선 차단제','손수건·휴지·물티슈','복용약·상비약 및 일본 반입 가능 여부 확인','작은 가방과 여분의 쇼핑 가방'],'일정별 준비':['교토 사찰·신사 및 예약 장소의 휴무일 확인','신발을 벗는 장소에 대비한 양말','USJ 입장권·필요한 패스 및 입장 조건 확인','USJ 방문 시 큰 짐 보관 장소 확인','귀국편 수하물 무게와 캐리어 공간 확인'],'출발 당일':['여권·지갑·휴대전화 확인','항공편 시간과 공항 도착 시간 확인','예약 내역과 입국 신고 정보 확인','보조배터리와 귀중품을 기내 가방에 넣기','숙소 주소와 비상 연락처 저장']};
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교토·오사카 여행 체크리스트</title>
+<style>
+  :root {
+    --bg: #f0f4f1;
+    --surface: #ffffff;
+    --surface2: #f7faf8;
+    --primary: #2d6a4f;
+    --primary-dark: #1b4332;
+    --primary-light: #52b788;
+    --accent: #74c69d;
+    --text: #1b2e22;
+    --text-muted: #5a7566;
+    --border: #d8e8de;
+    --danger: #c0392b;
+    --danger-light: #fff0ee;
+    --shadow: 0 2px 12px rgba(45,106,79,0.09);
+    --shadow-lg: 0 8px 32px rgba(45,106,79,0.13);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 7px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+  #site-header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--primary-light) 100%);
+    color: white;
+    padding: 36px 24px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #site-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  #site-header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: -30px;
+    width: 130px; height: 130px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  #site-header .header-inner { position: relative; z-index: 1; max-width: 680px; margin: auto; }
+  #site-header .header-emoji { font-size: 2.4rem; margin-bottom: 8px; display: block; }
+  #site-header h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+  #site-header p { font-size: 0.95rem; opacity: 0.85; font-weight: 400; }
+  #error-bar {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  #error {
+    display: none;
+    margin: 14px 0 0;
+    background: #fff0ee;
+    color: var(--danger);
+    border: 1px solid #f5c6c2;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  #error:not(:empty) { display: block; }
+  #app-wrapper {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 16px 0;
+  }
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon { font-size: 1.1rem; }
+  /* Form */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .field-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  input[type=text], input[type=password], input[type=search] {
+    font: inherit;
+    padding: 12px 15px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 0.97rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    flex: 1;
+    min-width: 0;
+  }
+  input[type=text]:focus, input[type=password]:focus, input[type=search]:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(82,183,136,0.15);
+    background: white;
+  }
+  input[type=text]::placeholder, input[type=password]::placeholder { color: #a0b4a8; }
+  .btn {
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 12px 20px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.18s, transform 0.1s, box-shadow 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(45,106,79,0.25);
+  }
+  .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 4px 14px rgba(45,106,79,0.3); }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--primary);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover { background: #e8f3ec; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1.5px solid var(--border);
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+  .btn-ghost:hover { background: var(--surface2); }
+  .btn-danger {
+    background: var(--danger-light);
+    color: var(--danger);
+    border: 1.5px solid #f5c6c2;
+    padding: 7px 12px;
+    font-size: 0.83rem;
+    font-weight: 600;
+  }
+  .btn-danger:hover { background: #ffe0dc; }
+  .btn-sm { padding: 8px 14px; font-size: 0.88rem; }
+  /* Home */
+  .home-hero {
+    text-align: center;
+    padding: 10px 0 6px;
+    margin-bottom: 20px;
+  }
+  .home-hero .big-emoji { font-size: 3rem; display: block; margin-bottom: 10px; }
+  .home-hero h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; color: var(--primary-dark); }
+  .home-hero p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+  .notice-box {
+    background: #f0fbf4;
+    border: 1px solid #c3e8d4;
+    border-radius: var(--radius-xs);
+    padding: 11px 14px;
+    font-size: 0.85rem;
+    color: #2d6a4f;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+  .notice-box::before { content: '🔒 '; }
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .admin-link-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 11px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.18s;
+    font: inherit;
+  }
+  .admin-link-btn:hover { border-color: var(--primary-light); color: var(--primary); background: #f0fbf4; }
+  /* Progress card */
+  .progress-card {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border: none;
+  }
+  .progress-card .user-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .progress-card .user-name {
+    font-size: 1.1rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .progress-card .count-text {
+    font-size: 0.88rem;
+    opacity: 0.88;
+    margin-bottom: 10px;
+  }
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.25);
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: white;
+    border-radius: 999px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-pct {
+    text-align: right;
+    font-size: 0.82rem;
+    opacity: 0.85;
+    margin-top: 5px;
+  }
+  /* Section card */
+  .section-card {
+    margin-bottom: 12px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .section-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .section-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: white;
+  }
+  .section-badge.done { background: var(--primary); }
+  .checklist {
+    list-style: none;
+    margin-top: 10px;
+  }
+  .checklist li { border-top: 1px solid var(--border); }
+  .checklist li:first-child { border-top: none; }
+  .check-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 4px;
+    cursor: pointer;
+    border-radius: var(--radius-xs);
+    transition: background 0.12s;
+    position: relative;
+  }
+  .check-label:hover { background: var(--surface2); }
+  .check-label input[type=checkbox] {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  .check-text {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    flex: 1;
+    color: var(--text);
+    transition: color 0.15s;
+  }
+  .check-label.checked .check-text {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--accent);
+  }
+  /* Custom item */
+  .custom-add-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .custom-add-form input { flex: 1; }
+  /* Admin dashboard */
+  .admin-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .traveler-item {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .traveler-summary {
+    background: var(--surface2);
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    flex-wrap: wrap;
+  }
+  .traveler-summary::-webkit-details-marker { display: none; }
+  .traveler-summary .tname { font-weight: 700; font-size: 0.97rem; }
+  .traveler-summary .tprog {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mini-progress {
+    width: 80px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .mini-progress-fill {
+    height: 100%;
+    background: var(--primary-light);
+    border-radius: 999px;
+  }
+  .traveler-detail {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .traveler-detail .updated { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
+  .admin-checklist { list-style: none; }
+  .admin-checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 0.88rem;
+    border-bottom: 1px solid #f0f0f0;
+    color: var(--text);
+  }
+  .admin-checklist li:last-child { border-bottom: none; }
+  .check-icon { font-size: 1rem; min-width: 18px; }
+  .check-icon.done { color: var(--primary-light); }
+  .check-icon.pending { color: #c8d8ce; }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state .e-icon { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+  /* Admin panel toggle */
+  #adminPanel { margin-top: 4px; }
+  /* Responsive */
+  @media (max-width: 520px) {
+    #site-header { padding: 28px 18px 26px; }
+    #site-header h1 { font-size: 1.4rem; }
+    .card { padding: 18px 16px; }
+    .custom-add-form { flex-direction: column; }
+    .field-row { flex-direction: column; }
+    .field-row .btn { width: 100%; justify-content: center; }
+    .progress-card .user-row { gap: 6px; }
+  }
+  /* Transition */
+  .card { animation: fadeUp 0.22s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  .chevron {
+    display: inline-block;
+    transition: transform 0.2s;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  details[open] .chevron { transform: rotate(90deg); }
+</style>
 
-const app=document.querySelector('#app'), error=document.querySelector('#error');let name='',state=null,queue=Promise.resolve();const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function api(url,body){let r=await fetch('https://kyoto-osaka-travel-checklist-2026.mauveraspberry16.chatgpt.site'+url,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});let d=await r.json();if(!r.ok)throw Error(d.error);return d}function showError(e){error.textContent=e.message}function home(){error.textContent='';app.innerHTML=`<section><h2>여행자 접속</h2><form id="traveler" class="row"><input name="name" required maxlength="30" placeholder="이름" aria-label="이름"><button>내 체크리스트 열기</button></form><p class="muted">같은 이름으로 다시 접속하면 이전 체크리스트가 열립니다. 이름만 알면 누구나 해당 목록을 볼 수 있으니 민감한 정보는 입력하지 마세요.</p><button type="button" id="showAdmin">관리자 로그인</button></section><section id="adminPanel" hidden><h2>관리자 로그인</h2><form id="admin" class="row"><input name="id" required placeholder="아이디" aria-label="아이디"><input name="password" type="password" required placeholder="비밀번호" aria-label="비밀번호"><button>로그인</button></form></section>`;document.querySelector('#showAdmin').onclick=()=>{window.location.href='https://kyoto-osaka-travel-checklist-2026.mauveraspberry16.chatgpt.site/?admin=1'};if(new URLSearchParams(location.search).has('admin'))document.querySelector('#adminPanel').hidden=false;document.querySelector('#traveler').onsubmit=async e=>{e.preventDefault();try{let d=await api('/api/open',{name:e.target.elements.name.value});name=d.name;state=d.state;render()}catch(x){showError(x)}};document.querySelector('#admin').onsubmit=async e=>{e.preventDefault();try{await api('/api/login',{id:e.target.elements.id.value,password:e.target.elements.password.value});await dashboard()}catch(x){showError(x)}}}
-function save(){let snapshot=JSON.stringify({name,state});queue=queue.then(()=>api('/api/save',JSON.parse(snapshot))).then(()=>{error.textContent=''}).catch(e=>{showError(Error('저장 실패: '+e.message+' 변경 내용을 다시 체크해 주세요.'))})}function entries(s){return Object.entries(groups).flatMap(([g,items])=>items.map((t,i)=>({id:g+':'+i,t,g}))).concat(s.custom.map(c=>({id:c.id,t:c.text,g:'나만의 준비물'})))}
-function render(){let es=entries(state),count=es.filter(x=>state.checked[x.id]).length;app.innerHTML=`<section><div class="row"><strong>${esc(name)}님의 준비</strong><button id="back">나가기</button></div><p>${count} / ${es.length}개 완료</p><progress value="${count}" max="${es.length}"></progress></section>`;for(let g of [...Object.keys(groups),'나만의 준비물']){let list=es.filter(x=>x.g===g);if(!list.length)continue;let sec=document.createElement('section');sec.innerHTML=`<h2>${esc(g)}</h2>`;for(let x of list){let label=document.createElement('label');label.className='item';let check=document.createElement('input');check.type='checkbox';check.checked=!!state.checked[x.id];check.onchange=()=>{state.checked[x.id]=check.checked;save();render()};let text=document.createElement('span');text.textContent=x.t;label.append(check,text);if(g==='나만의 준비물'){let b=document.createElement('button');b.textContent='삭제';b.onclick=e=>{e.preventDefault();state.custom=state.custom.filter(c=>c.id!==x.id);delete state.checked[x.id];save();render()};label.append(b)}sec.append(label)}app.append(sec)}let sec=document.createElement('section');sec.innerHTML='<h2>나만의 준비물 추가</h2><form id="add" class="row"><input name="item" required maxlength="100" placeholder="준비물 입력"><button>추가</button></form>';app.append(sec);document.querySelector('#add').onsubmit=e=>{e.preventDefault();let t=e.target.elements.item.value.trim();if(t){state.custom.push({id:'custom:'+Date.now()+Math.random(),text:t});save();render()}};document.querySelector('#back').onclick=async()=>{await queue;home()}}
-async function dashboard(){let d=await api('/api/admin');error.textContent='';app.innerHTML='<section><h2>관리자 · 여행자 현황</h2><div class="row"><button id="refresh">새로고침</button><button id="logout">로그아웃</button></div><p class="muted">항목을 펼치면 각 여행자의 체크 상태를 확인할 수 있습니다. 시간은 UTC 기준입니다.</p><div id="people"></div></section>';let root=document.querySelector('#people');if(!d.travelers.length)root.textContent='아직 접속한 여행자가 없습니다.';for(let p of d.travelers){let es=entries(p.state),n=es.filter(x=>p.state.checked[x.id]).length;let el=document.createElement('details');el.innerHTML=`<summary>${esc(p.name)} · ${n}/${es.length} 완료</summary><p class="muted">마지막 저장: ${esc(p.updated)}</p><ul>${es.map(x=>`<li>${p.state.checked[x.id]?'☑':'☐'} ${esc(x.t)}</li>`).join('')}</ul>`;root.append(el)}document.querySelector('#refresh').onclick=()=>dashboard().catch(showError);document.querySelector('#logout').onclick=async()=>{await api('/api/logout',{});home()}}home();
-</script></html>
+<div id="site-header">
+  <div class="header-inner">
+    <span class="header-emoji">🌸</span>
+    <h1>교토·오사카 여행 체크리스트</h1>
+    <p>함께 준비하는 2026 일본 여행</p>
+  </div>
+</div>
 
+<div id="error-bar">
+  <p id="error" role="alert"></p>
+</div>
 
+<div id="app-wrapper">
+  <div id="app"></div>
+</div>
+
+<script>
+const groups={
+  '출발 전 준비':['여권 유효기간과 영문명 확인','항공권 예약 및 수하물 허용량 확인','숙소 주소·전화번호·체크인 시간 저장','국적과 체류 기간에 따른 입국 요건 확인','Visit Japan Web 사전 등록 검토','여행자보험 및 예약 내역 확인'],
+  '돈과 교통':['해외 결제 가능한 카드와 예비 결제 수단','엔화 현금과 동전 지갑','ICOCA 등 교통카드 준비 계획','간사이공항과 숙소 사이 이동 경로 확인','오사카와 교토 사이 이동 경로 확인','교통패스와 개별 요금 비교'],
+  '휴대전화와 전자기기':['휴대전화·충전기·충전 케이블','보조배터리와 항공사 기내 반입 규정 확인','eSIM·유심 또는 해외 로밍','지도 앱에 숙소와 목적지 저장','A형 플러그 어댑터와 기기 전압 확인','카메라·이어폰 등 필요한 기기'],
+  '옷과 개인용품':['편한 운동화','옷·속옷·양말','일기예보에 맞는 겉옷','접이식 우산 또는 우비','세면도구·화장품·자외선 차단제','손수건·휴지·물티슈','복용약·상비약 및 일본 반입 가능 여부 확인','작은 가방과 여분의 쇼핑 가방'],
+  '일정별 준비':['교토 사찰·신사 및 예약 장소의 휴무일 확인','신발을 벗는 장소에 대비한 양말','USJ 입장권·필요한 패스 및 입장 조건 확인','USJ 방문 시 큰 짐 보관 장소 확인','귀국편 수하물 무게와 캐리어 공간 확인'],
+  '출발 당일':['여권·지갑·휴대전화 확인','항공편 시간과 공항 도착 시간 확인','예약 내역과 입국 신고 정보 확인','보조배터리와 귀중품을 기내 가방에 넣기','숙소 주소와 비상 연락처 저장']
+};
+
+const groupIcons={
+  '출발 전 준비':'📋','돈과 교통':'💴','휴대전화와 전자기기':'📱',
+  '옷과 개인용품':'👕','일정별 준비':'🗓️','출발 당일':'✈️','나만의 준비물':'⭐'
+};
+
+const app=document.querySelector('#app');
+const error=document.querySelector('#error');
+let name='', state=null, queue=Promise.resolve();
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(url,body){
+  let r=await fetch('https://kyoto-osaka-travel-checklist-2026.mauveraspberry16.chatgpt.site'+url,{
+    method:body?'POST':'GET',
+    headers:body?{'Content-Type':'application/json'}:{},
+    body:body?JSON.stringify(body):undefined
+  });
+  let d=await r.json();
+  if(!r.ok)throw Error(d.error);
+  return d;
+}
+
+function showError(e){
+  error.textContent=e.message;
+}
+
+function home(){
+  error.textContent='';
+  app.innerHTML=`
+    <div class="card">
+      <div class="home-hero">
+        <span class="big-emoji">🧳</span>
+        <h2>여행자로 접속하기</h2>
+        <p>이름을 입력하면 나만의 체크리스트가 열립니다.<br>같은 이름으로 다시 접속하면 이전 기록이 그대로 이어집니다.</p>
+      </div>
+      <form id="traveler" class="field-group">
+        <div class="field-row">
+          <input type="text" name="name" required maxlength="30" placeholder="이름 입력" aria-label="이름">
+          <button class="btn btn-primary" type="submit">✈️ 체크리스트 열기</button>
+        </div>
+      </form>
+      <div class="notice-box">이름만 입력하면 됩니다. 그 외 개인정보는 수집하지 않습니다. 이름만 알면 누구나 해당 목록을 볼 수 있으니 민감한 정보는 입력하지 마세요.</div>
+    </div>
+    <div class="divider">관리자</div>
+    <button type="button" class="admin-link-btn" id="showAdmin">🔐 관리자 로그인</button>
+    <div id="adminPanel" hidden style="margin-top:12px;">
+      <div class="card">
+        <div class="card-title"><span class="icon">🔑</span> 관리자 로그인</div>
+        <form id="admin" class="field-group">
+          <input type="text" name="id" required placeholder="아이디" aria-label="아이디">
+          <input type="password" name="password" required placeholder="비밀번호" aria-label="비밀번호">
+          <button class="btn btn-primary" type="submit">로그인</button>
+        </form>
+      </div>
+    </div>
+  `;
+
+  document.querySelector('#showAdmin').onclick=()=>{
+    window.location.href='https://kyoto-osaka-travel-checklist-2026.mauveraspberry16.chatgpt.site/?admin=1';
+  };
+
+  if(new URLSearchParams(location.search).has('admin')){
+    document.querySelector('#adminPanel').hidden=false;
+  }
+
+  document.querySelector('#traveler').onsubmit=async e=>{
+    e.preventDefault();
+    const btn=e.target.querySelector('button');
+    btn.disabled=true;
+    btn.textContent='불러오는 중…';
+    try{
+      let d=await api('/api/open',{name:e.target.elements.name.value});
+      name=d.name; state=d.state; render();
+    }catch(x){showError(x);}
+    finally{btn.disabled=false;btn.innerHTML='✈️ 체크리스트 열기';}
+  };
+
+  document.querySelector('#admin').onsubmit=async e=>{
+    e.preventDefault();
+    const btn=e.target.querySelector('button');
+    btn.disabled=true; btn.textContent='로그인 중…';
+    try{
+      await api('/api/login',{id:e.target.elements.id.value,password:e.target.elements.password.value});
+      await dashboard();
+    }catch(x){showError(x);}
+    finally{btn.disabled=false;btn.textContent='로그인';}
+  };
+}
+
+function save(){
+  let snapshot=JSON.stringify({name,state});
+  queue=queue.then(()=>api('/api/save',JSON.parse(snapshot)))
+    .then(()=>{error.textContent='';})
+    .catch(e=>{showError(Error('저장 실패: '+e.message+' 변경 내용을 다시 체크해 주세요.'));});
+}
+
+function entries(s){
+  return Object.entries(groups).flatMap(([g,items])=>items.map((t,i)=>({id:g+':'+i,t,g})))
+    .concat(s.custom.map(c=>({id:c.id,t:c.text,g:'나만의 준비물'})));
+}
+
+function render(){
+  const es=entries(state);
+  const count=es.filter(x=>state.checked[x.id]).length;
+  const pct=es.length?Math.round(count/es.length*100):0;
+
+  app.innerHTML='';
+
+  // Progress card
+  const prog=document.createElement('div');
+  prog.className='card progress-card';
+  prog.innerHTML=`
+    <div class="user-row">
+      <div class="user-name">🧳 ${esc(name)}님의 여행 준비</div>
+      <button class="btn btn-ghost" id="back" style="color:white;border-color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.12);">나가기</button>
+    </div>
+    <div class="count-text">${count} / ${es.length}개 항목 완료</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" style="width:${pct}%"></div>
+    </div>
+    <div class="progress-pct">${pct}%</div>
+  `;
+  app.append(prog);
+  prog.querySelector('#back').onclick=async()=>{await queue;home();};
+
+  // Group sections
+  const allGroups=[...Object.keys(groups),'나만의 준비물'];
+  for(const g of allGroups){
+    const list=es.filter(x=>x.g===g);
+    if(!list.length) continue;
+    const done=list.filter(x=>state.checked[x.id]).length;
+    const allDone=done===list.length;
+
+    const card=document.createElement('div');
+    card.className='card section-card';
+
+    const header=document.createElement('div');
+    header.className='section-header';
+    header.innerHTML=`
+      <div class="section-title">
+        <span>${groupIcons[g]||'📌'}</span>
+        <span>${esc(g)}</span>
+      </div>
+      <span class="section-badge${allDone?' done':''}">${done}/${list.length}</span>
+    `;
+    card.append(header);
+
+    const ul=document.createElement('ul');
+    ul.className='checklist';
+
+    for(const x of list){
+      const li=document.createElement('li');
+      const label=document.createElement('label');
+      label.className='check-label'+(state.checked[x.id]?' checked':'');
+
+      const cb=document.createElement('input');
+      cb.type='checkbox';
+      cb.checked=!!state.checked[x.id];
+      cb.setAttribute('aria-label',x.t);
+      cb.onchange=()=>{
+        state.checked[x.id]=cb.checked;
+        save();
+        render();
+      };
+
+      const span=document.createElement('span');
+      span.className='check-text';
+      span.textContent=x.t;
+
+      label.append(cb,span);
+
+      if(g==='나만의 준비물'){
+        const del=document.createElement('button');
+        del.className='btn btn-danger';
+        del.textContent='삭제';
+        del.onclick=e=>{
+          e.preventDefault();
+          state.custom=state.custom.filter(c=>c.id!==x.id);
+          delete state.checked[x.id];
+          save();render();
+        };
+        label.append(del);
+      }
+
+      li.append(label);
+      ul.append(li);
+    }
+    card.append(ul);
+    app.append(card);
+  }
+
+  // Add custom item
+  const addCard=document.createElement('div');
+  addCard.className='card';
+  addCard.innerHTML=`<div class="card-title"><span class="icon">➕</span>나만의 준비물 추가</div>`;
+  const form=document.createElement('form');
+  form.id='add';
+  form.className='custom-add-form';
+  form.innerHTML=`
+    <input type="text" name="item" required maxlength="100" placeholder="준비물을 직접 입력하세요">
+    <button class="btn btn-primary btn-sm" type="submit">추가</button>
+  `;
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const t=e.target.elements.item.value.trim();
+    if(t){
+      state.custom.push({id:'custom:'+Date.now()+Math.random(),text:t});
+      save();render();
+    }
+  };
+  addCard.append(form);
+  app.append(addCard);
+}
+
+async function dashboard(){
+  let d=await api('/api/admin');
+  error.textContent='';
+  app.innerHTML='';
+
+  const card=document.createElement('div');
+  card.className='card';
+
+  const headerRow=document.createElement('div');
+  headerRow.className='admin-header-row';
+  headerRow.innerHTML=`
+    <div class="card-title" style="margin:0"><span class="icon">📊</span>관리자 · 여행자 현황</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-secondary btn-sm" id="refresh">🔄 새로고침</button>
+      <button class="btn btn-ghost btn-sm" id="logout">로그아웃</button>
+    </div>
+  `;
+  card.append(headerRow);
+
+  const notice=document.createElement('p');
+  notice.style.cssText='font-size:0.83rem;color:var(--text-muted);margin:10px 0 16px;';
+  notice.textContent='항목을 펼치면 각 여행자의 체크 상태를 확인할 수 있습니다. 시간은 UTC 기준입니다.';
+  card.append(notice);
+
+  const root=document.createElement('div');
+  card.append(root);
+  app.append(card);
+
+  if(!d.travelers.length){
+    root.innerHTML=`<div class="empty-state"><span class="e-icon">🧭</span>아직 접속한 여행자가 없습니다.</div>`;
+  } else {
+    for(const p of d.travelers){
+      const es=entries(p.state);
+      const n=es.filter(x=>p.state.checked[x.id]).length;
+      const pct=es.length?Math.round(n/es.length*100):0;
+
+      const det=document.createElement('details');
+      det.className='traveler-item';
+
+      const sum=document.createElement('summary');
+      sum.className='traveler-summary';
+      sum.innerHTML=`
+        <span class="tname">🧳 ${esc(p.name)}</span>
+        <span class="tprog">
+          <span class="mini-progress"><span class="mini-progress-fill" style="width:${pct}%"></span></span>
+          ${n}/${es.length} 완료 (${pct}%)
+          <span class="chevron">▶</span>
+        </span>
+      `;
+      det.append(sum);
+
+      const detail=document.createElement('div');
+      detail.className='traveler-detail';
+      detail.innerHTML=`<div class="updated">🕐 마지막 저장: ${esc(p.updated)}</div>`;
+
+      const ul=document.createElement('ul');
+      ul.className='admin-checklist';
+      for(const x of es){
+        const checked=p.state.checked[x.id];
+        ul.innerHTML+=`<li>
+          <span class="check-icon ${checked?'done':'pending'}">${checked?'☑':'☐'}</span>
+          <span style="${checked?'text-decoration:line-through;color:var(--text-muted)':''}">${esc(x.t)}</span>
+        </li>`;
+      }
+      detail.append(ul);
+      det.append(detail);
+      root.append(det);
+    }
+  }
+
+  document.querySelector('#refresh').onclick=()=>dashboard().catch(showError);
+  document.querySelector('#logout').onclick=async()=>{await api('/api/logout',{});home();};
+}
+
+home();
+</script>
+</html>
