@@ -222,6 +222,8 @@
     transition: all 0.18s;
     font: inherit;
   }
+  .admin-link-btn { position: fixed; top: 12px; right: 14px; z-index: 10; width: auto; padding: 6px 10px; font-size: 0.75rem; opacity: 0.72; background: rgba(255,255,255,0.85); }
+  .admin-link-btn:focus-visible { opacity: 1; outline: 2px solid var(--primary); outline-offset: 2px; }
   .admin-link-btn:hover { border-color: var(--primary-light); color: var(--primary); background: #f0fbf4; }
   /* Progress card */
   .progress-card {
@@ -511,8 +513,7 @@ function home(){
       </form>
       <div class="notice-box">이름만 입력하면 됩니다. 그 외 개인정보는 수집하지 않습니다. 이름만 알면 누구나 해당 목록을 볼 수 있으니 민감한 정보는 입력하지 마세요.</div>
     </div>
-    <div class="divider">관리자</div>
-    <button type="button" class="admin-link-btn" id="showAdmin">🔐 관리자 로그인</button>
+    <button type="button" class="admin-link-btn" id="showAdmin" aria-label="관리자 로그인">관리자</button>
     <div id="adminPanel" hidden style="margin-top:12px;">
       <div class="card">
         <div class="card-title"><span class="icon">🔑</span> 관리자 로그인</div>
